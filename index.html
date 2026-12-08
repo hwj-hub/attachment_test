@@ -122,13 +122,21 @@ header{text-align:center;padding:14px 0 2px}
 .qemo{font-size:30px;line-height:1;margin-bottom:6px}
 .opts{display:grid;gap:9px}
 .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card2);
-  border-radius:14px;padding:13px 14px;min-height:58px;cursor:pointer;font-size:15px;font-weight:700;line-height:1.45;transition:.12s}
+  border-radius:14px;padding:10px 14px 10px 10px;min-height:66px;cursor:pointer;font-size:15px;font-weight:700;line-height:1.45;transition:.12s}
 .opt:hover{border-color:var(--accent)}
 .opt:active{transform:scale(.985)}
-.opt .k{flex:0 0 28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:900;
-  background:var(--card);border:1px solid var(--line);color:var(--muted)}
+/* 답마다 내용에 맞는 그림(2026-12-08) — 그림은 유형을 드러내지 않게 골랐다 */
+.opt .oe{flex:0 0 46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:28px;line-height:1;
+  background:var(--card);border:1px solid var(--line);font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;transition:.12s}
+.opt .ot{flex:1;min-width:0}
 .opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
-.opt.sel .k{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt.sel .oe{background:color-mix(in srgb,var(--accent) 22%,var(--card));border-color:var(--accent);transform:scale(1.06)}
+@media (min-width:640px){
+  .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .opt{flex-direction:column;justify-content:center;text-align:center;gap:9px;padding:16px 14px 14px;min-height:150px}
+  .opt .oe{flex:0 0 auto;width:62px;height:62px;font-size:38px;border-radius:16px}
+  .opt .ot{flex:0 0 auto}
+}
 .qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;font-weight:600;color:var(--muted)}
 
 /* ══ 결과 ══ */
@@ -465,6 +473,13 @@ const QS = [
     ['가까울수록 마음 확인이 필요해요', 'anxious']]}
 ];
 
+/* 답 그림 — QS 와 같은 순서(문항마다 4개). 점수에는 쓰지 않는다 */
+const AE = [
+  ['📝', '📱', '🛋️', '🌀'], ['🙏', '🍵', '🎢', '🚶'], ['🎧', '🔄', '☀️', '💌'], ['🤔', '🧾', '🎀', '🤗'],
+  ['👂', '⏳', '🚪', '💓'], ['🔍', '🙈', '👍', '🍃'], ['📏', '🌱', '🚀', '🪀'], ['🤐', '🥺', '📓', '☕'],
+  ['⚖️', '🌊', '🧩', '🐢'], ['🔔', '🤷', '🥲', '🌇'], ['👌', '🌧️', '👋', '🌗'], ['🦔', '🌉', '🕊️', '💞']
+];
+
 const S = {i: 0, ans: [], shared: false, type: null, scores: null};
 
 /* ── 문항 그리기 ── */
@@ -478,7 +493,8 @@ function showQ(){
   $('qEmo').textContent = q.e;
   $('qText').textContent = q.q;
   $('opts').innerHTML = q.a.map((a, k) =>
-    '<button class="opt' + (S.ans[S.i] === k ? ' sel' : '') + '" type="button" data-k="' + k + '"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(a[0]) + '</span></button>').join('');
+    '<button class="opt' + (S.ans[S.i] === k ? ' sel' : '') + '" type="button" data-k="' + k + '">'
+    + '<span class="oe" aria-hidden="true">' + ((AE[S.i] || [])[k] || 'ABCD'[k]) + '</span><span class="ot">' + esc(a[0]) + '</span></button>').join('');
   $('btnBack').disabled = S.i === 0;
 }
 function pick(k){
